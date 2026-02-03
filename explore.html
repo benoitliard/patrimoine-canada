@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorer | Patrimoine Ouvert Canada</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="explore-page">
+    <!-- Navigation -->
+    <nav class="navbar navbar-solid" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                </svg>
+                <span class="logo-text">
+                    <span class="logo-main" data-en="Open Heritage" data-fr="Patrimoine Ouvert">Patrimoine Ouvert</span>
+                    <span class="logo-sub" data-en="Canada" data-fr="Canada">Canada</span>
+                </span>
+            </a>
+            <div class="nav-links">
+                <a href="explore.html" class="active" data-en="Explore" data-fr="Explorer">Explore</a>
+                <a href="explore.html#map" data-en="Map" data-fr="Carte">Map</a>
+                <button class="lang-toggle" id="langToggle" title="Switch language">
+                    <span class="lang-active">EN</span> / <span class="lang-inactive">FR</span>
+                </button>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Search & Filter Bar -->
+    <div class="explore-header">
+        <div class="container">
+            <h1 class="explore-title" data-en="Explore Historic Places" data-fr="Explorer les lieux patrimoniaux">
+                Explore Historic Places
+            </h1>
+            <div class="search-bar">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="searchInput" 
+                    data-en-placeholder="Search by name, city, or keyword..."
+                    data-fr-placeholder="Rechercher par nom, ville ou mot-clé..."
+                    placeholder="Search by name, city, or keyword...">
+                <span class="search-count" id="searchCount"></span>
+            </div>
+            <div class="filters">
+                <select id="filterCity" class="filter-select">
+                    <option value="" data-en="All Cities" data-fr="Toutes les villes">All Cities</option>
+                </select>
+                <select id="filterCentury" class="filter-select">
+                    <option value="" data-en="Any Period" data-fr="Toute période">Any Period</option>
+                    <option value="1600">1600s</option>
+                    <option value="1700">1700s</option>
+                    <option value="1800">1800s</option>
+                    <option value="1900">1900s</option>
+                </select>
+                <select id="filterType" class="filter-select">
+                    <option value="" data-en="All Types" data-fr="Tous les types">All Types</option>
+                </select>
+                <button class="btn btn-outline btn-sm" id="clearFilters" data-en="Clear" data-fr="Effacer">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="container">
+        <div class="view-controls">
+            <button class="view-btn active" id="gridViewBtn" data-en="Grid" data-fr="Grille">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+                </svg>
+                <span data-en="Grid" data-fr="Grille">Grid</span>
+            </button>
+            <button class="view-btn" id="mapViewBtn" data-en="Map" data-fr="Carte">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                    <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+                </svg>
+                <span data-en="Map" data-fr="Carte">Map</span>
+            </button>
+            <span class="results-info" id="resultsInfo"></span>
+        </div>
+    </div>
+
+    <!-- Grid View -->
+    <div class="container" id="gridView">
+        <div class="cards-grid explore-grid" id="exploreCards">
+            <!-- Populated by JS -->
+        </div>
+        <div class="load-more" id="loadMore">
+            <button class="btn btn-outline" id="loadMoreBtn" data-en="Load More" data-fr="Charger plus">Load More</button>
+        </div>
+    </div>
+
+    <!-- Map View -->
+    <div id="mapView" class="map-view hidden">
+        <div id="exploreMap" style="height: calc(100vh - 280px); min-height: 500px;"></div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                    </svg>
+                    <span class="footer-name" data-en="Historic Places Canada</span>
+                </div>
+                <p class="footer-disclaimer" data-en="Data from the Canadian Register of Historic Places." data-fr="Données du Répertoire canadien des lieux patrimoniaux.">
+                    Data from the Canadian Register of Historic Places.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/explore.js"></script>
+</body>
+</html>

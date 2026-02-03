@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patrimoine Ouvert | Open Heritage Canada</title>
+    <meta name="description" content="Archive citoyenne des lieux patrimoniaux du Canada. Sauvegardons ensemble notre patrimoine bâti avant qu'il ne disparaisse du web.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                </svg>
+                <span class="logo-text">
+                    <span class="logo-main" data-en="Open Heritage" data-fr="Patrimoine Ouvert">Patrimoine Ouvert</span>
+                    <span class="logo-sub" data-en="Canada" data-fr="Canada">Canada</span>
+                </span>
+            </a>
+            <div class="nav-links">
+                <a href="explore.html" data-en="Explore" data-fr="Explorer">Explorer</a>
+                <a href="explore.html#map" data-en="Map" data-fr="Carte">Carte</a>
+                <a href="#mission" data-en="Our Mission" data-fr="Notre mission">Notre mission</a>
+                <button class="lang-toggle" id="langToggle" title="Switch language">
+                    <span class="lang-active">FR</span> / <span class="lang-inactive">EN</span>
+                </button>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge" data-en="Community Archive" data-fr="Archive citoyenne">Archive citoyenne</div>
+            <h1 class="hero-title" data-en="Saving Canada's Heritage — Before It Disappears" data-fr="Sauvegarder notre patrimoine — avant qu'il ne disparaisse">
+                Sauvegarder notre patrimoine — avant qu'il ne disparaisse
+            </h1>
+            <p class="hero-subtitle" data-en="The Canadian Register of Historic Places is shutting down. We've archived its data — 13,500 heritage places — to keep it free and accessible to all." data-fr="Le Répertoire canadien des lieux patrimoniaux ferme ses portes. Nous avons archivé ses données — 13 500 lieux patrimoniaux — pour les garder libres et accessibles à tous.">
+                Le Répertoire canadien des lieux patrimoniaux ferme ses portes. Nous avons archivé ses données — 13 500 lieux patrimoniaux — pour les garder libres et accessibles à tous.
+            </p>
+            <div class="hero-search">
+                <input type="text" id="heroSearch" class="hero-search-input" 
+                    data-en-placeholder="Search by name, city, or keyword..."
+                    data-fr-placeholder="Rechercher par nom, ville ou mot-clé..."
+                    placeholder="Rechercher par nom, ville ou mot-clé...">
+                <button class="hero-search-btn" onclick="doHeroSearch()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="hero-stats" id="heroStats">
+                <div class="stat">
+                    <span class="stat-number" id="statTotal">—</span>
+                    <span class="stat-label" data-en="Places Archived" data-fr="Lieux archivés">Lieux archivés</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="statCities">—</span>
+                    <span class="stat-label" data-en="Cities & Towns" data-fr="Villes et villages">Villes et villages</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="statOldest">—</span>
+                    <span class="stat-label" data-en="Oldest Place" data-fr="Plus ancien">Plus ancien</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Context Banner -->
+    <section class="section context-section" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; padding: 4rem 0;">
+        <div class="container" style="max-width: 800px; text-align: center;">
+            <h2 class="section-title" style="color: #fff;" data-en="Why This Archive Exists" data-fr="Pourquoi cette archive existe">Pourquoi cette archive existe</h2>
+            <p style="font-size: 1.15rem; line-height: 1.8; opacity: 0.9; margin-bottom: 1.5rem;" data-en="In early 2026, Parks Canada announced that the Canadian Register of Historic Places — the only national database of heritage sites — would be permanently shut down. The database, launched in 2004, was deemed to have reached the end of its technological life." data-fr="Début 2026, Parcs Canada a annoncé la fermeture définitive du Répertoire canadien des lieux patrimoniaux — la seule base de données nationale des sites patrimoniaux. La base, lancée en 2004, a été jugée en fin de vie technologique.">
+                Début 2026, Parcs Canada a annoncé la fermeture définitive du Répertoire canadien des lieux patrimoniaux — la seule base de données nationale des sites patrimoniaux. La base, lancée en 2004, a été jugée en fin de vie technologique.
+            </p>
+            <p style="font-size: 1.15rem; line-height: 1.8; opacity: 0.9; margin-bottom: 1.5rem;" data-en="Rather than let this data disappear, we've archived it and made it freely available in a modern, searchable, and map-based format. This is a citizen-led conservation effort — because heritage belongs to everyone." data-fr="Plutôt que de laisser ces données disparaître, nous les avons archivées et rendues librement accessibles dans un format moderne, cherchable et cartographié. C'est un effort de conservation citoyen — parce que le patrimoine appartient à tout le monde.">
+                Plutôt que de laisser ces données disparaître, nous les avons archivées et rendues librement accessibles dans un format moderne, cherchable et cartographié. C'est un effort de conservation citoyen — parce que le patrimoine appartient à tout le monde.
+            </p>
+            <a href="https://cimtchau.ca/nouvelles/fermeture-du-repertoire-canadien-des-lieux-patrimoniaux-une-deception-pour-les-conservateurs-du-patrimoine/" target="_blank" style="color: #64b5f6; text-decoration: underline; font-size: 0.95rem;" data-en="Read the news article →" data-fr="Lire l'article →">Lire l'article →</a>
+        </div>
+    </section>
+
+    <!-- Mission Section -->
+    <section class="section about-section" id="mission">
+        <div class="container">
+            <h2 class="section-title" data-en="Our Mission" data-fr="Notre mission">Notre mission</h2>
+            <p class="section-subtitle" data-en="Preserve. Share. Modernize." data-fr="Conserver. Partager. Moderniser.">
+                Conserver. Partager. Moderniser.
+            </p>
+            <div class="comparison-grid">
+                <div class="comparison-card old">
+                    <div class="comparison-label" data-en="The Problem" data-fr="Le problème">Le problème</div>
+                    <h3 data-en="A heritage database is disappearing" data-fr="Une base de données patrimoniale disparaît">Une base de données patrimoniale disparaît</h3>
+                    <ul>
+                        <li data-en="13,500 heritage places at risk of being lost" data-fr="13 500 lieux patrimoniaux risquent d'être perdus">13 500 lieux patrimoniaux risquent d'être perdus</li>
+                        <li data-en="20+ years of government data, gone" data-fr="20+ ans de données gouvernementales, perdues">20+ ans de données gouvernementales, perdues</li>
+                        <li data-en="Researchers, municipalities, citizens left without tools" data-fr="Chercheurs, municipalités, citoyens laissés sans outils">Chercheurs, municipalités, citoyens laissés sans outils</li>
+                        <li data-en="No replacement announced" data-fr="Aucun remplacement annoncé">Aucun remplacement annoncé</li>
+                    </ul>
+                </div>
+                <div class="comparison-card new">
+                    <div class="comparison-label" data-en="Our Response" data-fr="Notre réponse">Notre réponse</div>
+                    <h3 data-en="An open archive for everyone" data-fr="Une archive ouverte pour tous">Une archive ouverte pour tous</h3>
+                    <ul>
+                        <li data-en="Data archived and freely accessible" data-fr="Données archivées et librement accessibles">Données archivées et librement accessibles</li>
+                        <li data-en="Modern interface: maps, search, photos" data-fr="Interface moderne : cartes, recherche, photos">Interface moderne : cartes, recherche, photos</li>
+                        <li data-en="Bilingual (English / French)" data-fr="Bilingue (anglais / français)">Bilingue (anglais / français)</li>
+                        <li data-en="Open data — reuse encouraged" data-fr="Données ouvertes — réutilisation encouragée">Données ouvertes — réutilisation encouragée</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Places -->
+    <section class="section featured-section">
+        <div class="container">
+            <h2 class="section-title" data-en="Featured Places" data-fr="Lieux en vedette">Lieux en vedette</h2>
+            <p class="section-subtitle" data-en="Heritage sites from across Canada" data-fr="Sites patrimoniaux à travers le Canada">
+                Sites patrimoniaux à travers le Canada
+            </p>
+            <div class="cards-grid" id="featuredCards">
+                <!-- Populated by JS -->
+            </div>
+            <div class="section-cta">
+                <a href="explore.html" class="btn btn-primary" data-en="Explore All Places" data-fr="Explorer tous les lieux">Explorer tous les lieux</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Map Preview -->
+    <section class="section map-section">
+        <div class="container">
+            <h2 class="section-title" data-en="Across Canada" data-fr="À travers le Canada">À travers le Canada</h2>
+            <p class="section-subtitle" data-en="Heritage places mapped across the country" data-fr="Lieux patrimoniaux cartographiés à travers le pays">
+                Lieux patrimoniaux cartographiés à travers le pays
+            </p>
+            <div class="map-container" id="homeMap" style="height: 500px; border-radius: 16px;"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                    </svg>
+                    <span class="footer-name" data-en="Open Heritage Canada" data-fr="Patrimoine Ouvert Canada">Patrimoine Ouvert Canada</span>
+                </div>
+                <p class="footer-disclaimer" data-en="Data originally from the Canadian Register of Historic Places (Parks Canada). Archived as an open citizen initiative to preserve and share Canada's built heritage." data-fr="Données originalement tirées du Répertoire canadien des lieux patrimoniaux (Parcs Canada). Archivées dans le cadre d'une initiative citoyenne ouverte pour préserver et partager le patrimoine bâti du Canada.">
+                    Données originalement tirées du Répertoire canadien des lieux patrimoniaux (Parcs Canada). Archivées dans le cadre d'une initiative citoyenne ouverte pour préserver et partager le patrimoine bâti du Canada.
+                </p>
+                <p class="footer-credit" data-en="This project is not affiliated with the Government of Canada. It is an independent effort to keep heritage data accessible." data-fr="Ce projet n'est pas affilié au gouvernement du Canada. C'est un effort indépendant pour garder les données patrimoniales accessibles.">
+                    Ce projet n'est pas affilié au gouvernement du Canada. C'est un effort indépendant pour garder les données patrimoniales accessibles.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

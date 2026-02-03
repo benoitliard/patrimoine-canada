@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lieu patrimonial | Patrimoine Ouvert Canada</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="place-page">
+    <!-- Navigation -->
+    <nav class="navbar navbar-solid" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                </svg>
+                <span class="logo-text">
+                    <span class="logo-main" data-en="Open Heritage" data-fr="Patrimoine Ouvert">Patrimoine Ouvert</span>
+                    <span class="logo-sub" data-en="Canada" data-fr="Canada">Canada</span>
+                </span>
+            </a>
+            <div class="nav-links">
+                <a href="explore.html" data-en="Explore" data-fr="Explorer">Explore</a>
+                <a href="explore.html#map" data-en="Map" data-fr="Carte">Map</a>
+                <button class="lang-toggle" id="langToggle" title="Switch language">
+                    <span class="lang-active">EN</span> / <span class="lang-inactive">FR</span>
+                </button>
+            </div>
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Place Hero -->
+    <div class="place-hero" id="placeHero">
+        <div class="place-hero-bg" id="placeHeroBg"></div>
+        <div class="place-hero-overlay"></div>
+        <div class="place-hero-content">
+            <a href="explore.html" class="back-link" data-en="← Back to explore" data-fr="← Retour à l'exploration">← Back to explore</a>
+            <h1 class="place-title" id="placeTitle">Loading...</h1>
+            <p class="place-location" id="placeLocation"></p>
+            <div class="place-badges" id="placeBadges"></div>
+        </div>
+    </div>
+
+    <!-- Place Content -->
+    <div class="place-content">
+        <div class="container">
+            <div class="place-layout">
+                <!-- Main Content -->
+                <div class="place-main">
+                    <!-- Description -->
+                    <section class="place-section" id="sectionDescription">
+                        <h2 data-en="Description" data-fr="Description">Description</h2>
+                        <p id="placeDescription"></p>
+                    </section>
+
+                    <!-- Heritage Value -->
+                    <section class="place-section" id="sectionHeritage">
+                        <h2 data-en="Heritage Value" data-fr="Valeur patrimoniale">Heritage Value</h2>
+                        <p id="placeHeritage"></p>
+                    </section>
+
+                    <!-- Character-Defining Elements -->
+                    <section class="place-section" id="sectionElements">
+                        <h2 data-en="Character-Defining Elements" data-fr="Éléments caractéristiques">Character-Defining Elements</h2>
+                        <div id="placeElements"></div>
+                    </section>
+
+                    <!-- Image Gallery -->
+                    <section class="place-section" id="sectionGallery">
+                        <h2 data-en="Images" data-fr="Images">Images</h2>
+                        <div class="gallery" id="placeGallery"></div>
+                    </section>
+
+                    <!-- Map -->
+                    <section class="place-section" id="sectionMap">
+                        <h2 data-en="Location" data-fr="Emplacement">Location</h2>
+                        <div id="placeMap" style="height: 350px; border-radius: 12px;"></div>
+                    </section>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="place-sidebar">
+                    <div class="sidebar-card" id="sidebarInfo">
+                        <h3 data-en="Details" data-fr="Détails">Details</h3>
+                        <dl class="detail-list" id="detailList"></dl>
+                    </div>
+
+                    <div class="sidebar-card" id="sidebarOtherNames" style="display:none">
+                        <h3 data-en="Other Names" data-fr="Autres noms">Other Names</h3>
+                        <ul id="otherNamesList" class="other-names-list"></ul>
+                    </div>
+
+                    <div class="sidebar-card" id="sidebarOriginal">
+                        <h3 data-en="Original Listing" data-fr="Fiche originale">Original Listing</h3>
+                        <a id="originalLink" href="#" target="_blank" class="btn btn-outline btn-sm btn-full"
+                            data-en="View on historicplaces.ca" data-fr="Voir sur lieuxpatrimoniaux.ca">
+                            View on historicplaces.ca
+                        </a>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Nearby Places -->
+            <section class="place-section nearby-section" id="sectionNearby">
+                <h2 data-en="Nearby Places" data-fr="Lieux à proximité">Nearby Places</h2>
+                <div class="cards-grid nearby-grid" id="nearbyCards"></div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+        <button class="lightbox-prev" onclick="prevImage()">&#10094;</button>
+        <button class="lightbox-next" onclick="nextImage()">&#10095;</button>
+        <img id="lightboxImg" src="" alt="">
+        <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+                    </svg>
+                    <span class="footer-name" data-en="Historic Places Quebec" data-fr="Lieux patrimoniaux du Québec">Historic Places Quebec</span>
+                </div>
+                <p class="footer-disclaimer" data-en="Data from the Canadian Register of Historic Places." data-fr="Données du Répertoire canadien des lieux patrimoniaux.">
+                    Data from the Canadian Register of Historic Places.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/i18n.js"></script>
+    <script src="js/place.js"></script>
+</body>
+</html>
